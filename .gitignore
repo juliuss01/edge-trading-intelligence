@@ -51,3 +51,11 @@ data/private/*
 *.key
 *.p12
 *.pfx
+
+# Trading exports and CSV market data (private and/or licence-restricted).
+# Shareable synthetic samples may live under data/samples/.
+*.csv
+!data/samples/**/*.csv
+
+# Next.js generated type file
+next-env.d.ts
