@@ -1,0 +1,53 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.turbo/
+
+# IDE and editor
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Local databases
+*.sqlite3
+*.db
+
+# Private and downloaded market data
+data/raw/*
+data/processed/*
+data/private/*
+
+# Keep sample data directory tracked
+!data/samples/
+!data/samples/.gitkeep
+
+# Credentials and certificates
+*.pem
+*.key
+*.p12
+*.pfx
