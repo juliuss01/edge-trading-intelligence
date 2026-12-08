@@ -1,0 +1,22 @@
+# Phase 1: only PostgreSQL runs in Docker. The backend and frontend run directly
+# on your machine for easier debugging (see README).
+services:
+  db:
+    image: postgres:16
+    container_name: edge-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-edge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-edge_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-edge}
+    ports:
+      - "5432:5432"
+    volumes:
+      - edge_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-edge} -d ${POSTGRES_DB:-edge}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  edge_pgdata:
