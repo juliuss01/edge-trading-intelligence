@@ -8,10 +8,13 @@ from sqlalchemy import engine_from_config, pool
 config = context.config
 
 # Use the application's DATABASE_URL so there is one source of truth for credentials.
+import edge.market_data.models  # noqa: E402, F401  (registers tables on Base.metadata)
 from edge.core.config import get_settings  # noqa: E402
 from edge.database.base import Base  # noqa: E402
 
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+# Tests pass their own URL; otherwise use DATABASE_URL from the settings.
+if not config.get_main_option("sqlalchemy.url"):
+    config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

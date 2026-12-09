@@ -58,10 +58,10 @@ ingestion path, not just a fallback.
 | Layer / module | Responsibility | Status |
 |---|---|---|
 | Frontend (Next.js, TS, Tailwind) | Dashboard, charts, strategy lab, reports | Status page only |
-| API (`edge.api`) | HTTP routes under `/api/v1`, validation, error mapping | `/health` |
+| API (`edge.api`) | HTTP routes under `/api/v1`, validation, error mapping | Health, instruments, data sources, market data |
 | Config (`edge.core.config`) | Settings from env / `.env` via pydantic-settings | Built |
-| Database (`edge.database`) | Engine, sessions, ORM base, Alembic migrations | Built (no tables yet) |
-| `market_data` | Import, validate, normalise to UTC, store bars with provenance | *(planned, Phase 2)* |
+| Database (`edge.database`) | Engine, sessions, ORM base, Alembic migrations | Built |
+| `market_data` | Import, validate, normalise to UTC, store bars with provenance | Built (CSV/MT5-export import, CLI `edge-data`) |
 | `analytics` | Returns, volatility, sessions, indicators | *(planned, Phase 3)* |
 | `strategies` / `backtesting` | Versioned strategy specs; deterministic simulator | *(planned, Phase 4)* |
 | `journal` / `risk` | MT5 trade-history import; performance and risk metrics | *(planned, Phase 5)* |
@@ -70,7 +70,7 @@ ingestion path, not just a fallback.
 
 Folders are created only when their phase starts, so there are no empty placeholder modules.
 
-## 5. Data model principles *(planned, from Phase 2)*
+## 5. Data model principles
 
 - **Time:** all stored timestamps are UTC (`timestamptz`). The original provider
   timestamp and the source's timezone rule are kept alongside.
@@ -88,8 +88,9 @@ Folders are created only when their phase starts, so there are no empty placehol
 - **Volume:** `tick_volume` and `real_volume` are separate columns. Index CFDs
   usually have only tick volume.
 
-Initial tables (Phase 2): `data_sources`, `instruments`, `broker_symbols`,
-`instrument_specs`, `market_bars`, `import_runs` (with data-quality report).
+Tables (Phase 2): `instruments`, `data_sources`, `broker_symbols`, `import_runs`
+(with JSON data-quality report), `market_bars`. `instrument_specs` arrives in Phase 4.
+Re-imports never overwrite stored bars; differences are reported (ADR 0002).
 Others (`strategies`, `strategy_versions`, `backtest_runs`, `backtest_trades`,
 `journal_trades`, `model_usage`, …) are added when their phase needs them.
 

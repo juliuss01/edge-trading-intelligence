@@ -12,16 +12,23 @@ before they're relied on.
 | Timestamps | Bar times are in the **broker server timezone** (often UTC+2 winter / UTC+3 summer, but broker-specific), returned as epoch seconds as if UTC. Must be converted with a per-broker rule. |
 | History depth | Limited by the broker's server history and the terminal's *Max bars in chart* setting. Intraday depth may be only months. **Measure per symbol before planning a backtest.** |
 | Volume | Index CFDs typically report tick volume only. |
-| Ingestion | Local connector → CSV (Phase 2). Authenticated HTTP upload later if useful. |
+| Ingestion | **Built:** MT5's own *Export Bars* file (View → Symbols → Bars) imported via `edge-data import` or the API. Optional later: a Python connector script that automates exports. |
 
 The package's current version and Python-version support will be checked when the
 connector is written (Phase 2). **Unverified.**
 
 ## 2. CSV import
 
-The canonical ingestion format, defined in Phase 2. Every file will declare its
-source, broker, symbol, timeframe and the timezone of its timestamps. Imports with
-no declared timezone are rejected rather than guessed.
+Built. See [`data-import.md`](data-import.md) for formats and steps. Every import names
+its data source, whose timezone rule converts timestamps to UTC; nothing is guessed.
+
+## 2a. Current broker
+
+**Exness**, server `Exness-MT5Real30`, netting account. Symbol names (possibly with an
+account-type suffix such as `m`), contract specs, server timezone (reportedly UTC,
+**unverified**) and history depth are still to be confirmed from the terminal.
+The installed MT5 build also reports a local MCP server; whether that is useful for
+EDGE is **unverified** and not relied on.
 
 ## 3. External market data APIs (to investigate)
 

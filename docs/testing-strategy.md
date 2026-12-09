@@ -12,7 +12,10 @@ The goal is to show that numbers are correct, not merely that code runs.
 | AI evaluation | pytest + recorded fixtures | Prompt/response contracts, no live calls in CI | `backend/tests/agents/` (Phase 7) |
 | Frontend | ESLint + `next build` | Type and lint correctness. Component tests when there is real UI logic. | `frontend/` |
 
-All tests live under `backend/tests/`. The root-level `tests/` folder in the original
+All tests live under `backend/tests/` (`unit/`, `integration/`). Integration tests create and
+migrate a separate `<db>_test` database; they skip locally if PostgreSQL is down and fail in
+CI (`EDGE_REQUIRE_DB=1`). Synthetic data from `edge.market_data.synthetic` drives
+end-to-end tests; it is clearly labelled and never stored in a real data source. The root-level `tests/` folder in the original
 proposal was dropped to avoid two places for tests. Subfolders are created when first needed.
 
 ## Rules
