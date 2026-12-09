@@ -43,19 +43,21 @@ that Python has already computed.
 
 ## Project Status
 
-> **Status:** Phase 1 (foundation). There is a FastAPI backend with a health endpoint,
-> a PostgreSQL database, and a Next.js status page. No market data, analytics or AI yet.
-> See [`docs/implementation-plan.md`](docs/implementation-plan.md).
+> **Status:** Phase 2 (index market data) in progress. Price bars can be imported from MT5
+> export files or CSV, validated, converted to UTC and stored with full provenance.
+> No analytics, backtesting or AI yet. See [`docs/implementation-plan.md`](docs/implementation-plan.md).
 
 ## Repository layout
 
 ```text
 backend/            Python API (FastAPI), managed with uv
-  src/edge/         Application code (api/, core/, database/)
+  src/edge/         Application code (api/, core/, database/, market_data/)
   migrations/       Alembic database migrations
   tests/            pytest tests
 frontend/           Next.js + TypeScript + Tailwind dashboard
-docs/               Architecture, plan, data sources, testing strategy, decisions
+data/samples/       SYNTHETIC demo data (fake, safe to share)
+data/raw/           Your real broker exports (git-ignored, stays private)
+docs/               Architecture, plan, data import guide, decisions
 docker-compose.yml  PostgreSQL for local development
 .env.example        Template for your local .env (copy it; never commit .env)
 ```
@@ -114,6 +116,12 @@ cd backend
 uv sync
 ```
 
+Create the database tables (safe to run any time; it only applies what's missing):
+
+```powershell
+uv run alembic upgrade head
+```
+
 ```powershell
 uv run uvicorn edge.main:app --reload
 ```
@@ -142,6 +150,46 @@ npm run dev
 
 Open <http://localhost:3000>. The *System status* card should show API `ok` and Database `ok`.
 
+## Importing market data
+
+See **[docs/data-import.md](docs/data-import.md)**. In short, from `backend`:
+
+```powershell
+uv run edge-data add-source synthetic-demo --kind synthetic --timezone NY+7
+```
+
+```powershell
+uv run edge-data import ..\data\samples\SYNTHETIC_US500_M15_NY+7.csv --source synthetic-demo --instrument US500 --timeframe M15
+```
+
+## After pulling updates
+
+When new work arrives from GitHub, run these to bring your copy up to date:
+
+```powershell
+git pull
+```
+
+```powershell
+cd backend
+```
+
+```powershell
+uv sync
+```
+
+```powershell
+uv run alembic upgrade head
+```
+
+```powershell
+cd ..\frontend
+```
+
+```powershell
+npm install
+```
+
 ## Running the checks
 
 ```powershell
@@ -151,6 +199,9 @@ cd backend
 ```powershell
 uv run pytest
 ```
+
+Integration tests use a separate `edge_test` database (created automatically) and are
+skipped if PostgreSQL isn't running.
 
 ```powershell
 uv run ruff check .

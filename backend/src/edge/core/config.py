@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     database_connect_timeout: int = 3
     # Origins allowed to call the API from a browser (the Next.js dev server).
     cors_origins: list[str] = ["http://localhost:3000"]
+    # Largest file accepted by the upload endpoint. Bigger files: use the `edge-data` CLI.
+    max_upload_mb: int = 100
 
 
 @lru_cache

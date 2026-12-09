@@ -5,8 +5,8 @@ acceptance criteria are met and reviewed. The next phase starts after approval.
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | Foundation | **Done, pending your local verification** |
-| 2 | Index market data | Next |
+| 1 | Foundation | **Done**: verified on Windows, CI green |
+| 2 | Index market data | **In progress**: import pipeline built; waiting on real MT5 data |
 | 3 | Analytics engine | Not started |
 | 4 | Backtesting engine | Not started |
 | 5 | Risk & trader performance (MT5 history) | Not started |
@@ -30,12 +30,37 @@ PostgreSQL via Docker Compose, Next.js status page, GitHub Actions CI, and these
 - [x] Health reports DB outage without crashing (verified by test and manually).
 - [x] Frontend builds and displays live health status (verified in headless Chromium).
 - [x] No secrets committed. `.env` and data files are git-ignored.
-- [ ] Verified on your Windows machine following the README.
-- [ ] CI passes on GitHub.
+- [x] Verified on your Windows machine following the README.
+- [x] CI passes on GitHub.
 
-## Phase 2: Index market data (next)
+## Phase 2: Index market data
 
 Goal: real US500/USTEC/US30 bars in the database, validated and traceable.
+
+**Built (step 1):**
+- Tables `instruments` (seeded), `data_sources`, `broker_symbols`, `import_runs`, `market_bars` (migration `0001`).
+- Importer for MT5 "Export Bars" files and EDGE CSV, with UTC conversion per source timezone rule
+  (`UTC`, `NY+7`, IANA zones). DST-ambiguous times are rejected, not guessed.
+- Validation and quality report: rejected rows with reasons, identical/conflicting duplicates,
+  weekend / recurring / irregular gaps, price jumps, US-open timezone sanity check.
+- Never overwrites: conflicts with stored bars are reported, stored values kept.
+- API: instruments, data sources, import upload, import runs, bars query. CLI: `edge-data`.
+- SYNTHETIC sample + generator for demos and tests. 50 tests (40 unit, 10 integration).
+- User guide: `docs/data-import.md`.
+
+**Acceptance criteria:**
+- [x] Historical index data can be imported (verified with synthetic data).
+- [x] Invalid data is detected, with line numbers and reasons.
+- [x] Duplicate records are handled (identical skipped, conflicting reported).
+- [x] Timeframes are correctly represented and grid-checked.
+- [x] Data source information is preserved on every bar.
+- [ ] Real US500 / USTEC / US30 data from Exness imported and timezone check passing.
+
+**Remaining:**
+- Frontend data page (import history, quality reports, price chart).
+- Import your real Exness exports; confirm the timezone rule; mark the source verified.
+- Optional: Python MT5 connector script for automated exports (`scripts/`), once MT5 login works.
+- Research note on external providers.
 
 Prerequisites from you:
 1. Your broker name and the exact symbols for US500, USTEC, US30.
@@ -43,18 +68,11 @@ Prerequisites from you:
 3. How much M15 / H1 history your terminal holds for each symbol.
 4. Contract specs per symbol (MT5 → Market Watch → right-click → Specification).
 
-Planned work, in order:
-1. Schema + first migration: `data_sources`, `instruments`, `broker_symbols`,
-   `instrument_specs`, `market_bars`, `import_runs`.
-2. CSV format specification and importer (the primary path).
-3. Validation: missing bars (session-aware), duplicates, OHLC consistency,
-   non-positive prices, interval regularity, timezone sanity checks.
-4. UTC normalisation using the configured broker timezone rule, with tests around
-   DST transitions.
-5. Local Windows MT5 connector script (`scripts/mt5_export.py`) that writes the CSV format.
-6. `POST /api/v1/market-data/import`, `GET /api/v1/market-data/bars`, `GET /api/v1/instruments`.
-7. Research note on external providers (Twelve Data, Alpha Vantage): coverage,
-   limits and licensing. Documentation only, no integration unless justified.
+Known so far: broker **Exness**, server `Exness-MT5Real30`, a **netting** account
+(matters for trade-history reconstruction in Phase 5).
+
+Decision: `instrument_specs` (contract size, tick value, costs) moved to Phase 4, where
+backtesting first uses them, to avoid building a table nothing reads yet.
 
 ## Later phases
 
