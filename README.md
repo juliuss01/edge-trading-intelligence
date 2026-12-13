@@ -152,6 +152,9 @@ Open <http://localhost:3000>. The *System status* card should show API `ok` and 
 
 ## Importing market data
 
+Imported data appears at <http://localhost:3000/market-data>: a price chart, every
+import with its quality report, and your data sources.
+
 See **[docs/data-import.md](docs/data-import.md)**. In short, from `backend`:
 
 ```powershell

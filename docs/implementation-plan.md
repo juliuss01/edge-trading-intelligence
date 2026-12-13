@@ -56,8 +56,13 @@ Goal: real US500/USTEC/US30 bars in the database, validated and traceable.
 - [x] Data source information is preserved on every bar.
 - [ ] Real US500 / USTEC / US30 data from Exness imported and timezone check passing.
 
+**Built (step 2):** Market data page at `/market-data`: candlestick chart per instrument,
+source and timeframe (latest 2,000 bars, UTC), import history, per-import quality report,
+data sources and instruments. Synthetic sources are hatched and labelled everywhere.
+Backend additions: `GET /market-data/coverage`, `latest` option on bars, source and
+instrument names on import runs.
+
 **Remaining:**
-- Frontend data page (import history, quality reports, price chart).
 - Import your real Exness exports; confirm the timezone rule; mark the source verified.
 - Optional: Python MT5 connector script for automated exports (`scripts/`), once MT5 login works.
 - Research note on external providers.
@@ -68,8 +73,10 @@ Prerequisites from you:
 3. How much M15 / H1 history your terminal holds for each symbol.
 4. Contract specs per symbol (MT5 → Market Watch → right-click → Specification).
 
-Known so far: broker **Exness**, server `Exness-MT5Real30`, a **netting** account
-(matters for trade-history reconstruction in Phase 5).
+Known so far: broker **Exness**, server `Exness-MT5Real30`, a **Standard, hedging** account
+(the title bar first showed "Netting" before the real account was connected), logged in
+read-only. Symbols seen: `US500m`; `USTEC_x100m` (a variant; whether a plain `USTECm`
+exists and which contract size to use is still to be confirmed); US30 not yet located.
 
 Decision: `instrument_specs` (contract size, tick value, costs) moved to Phase 4, where
 backtesting first uses them, to avoid building a table nothing reads yet.

@@ -23,7 +23,7 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from edge.database.base import Base
 
@@ -104,6 +104,21 @@ class ImportRun(Base):
     error: Mapped[str | None] = mapped_column(Text)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    source: Mapped[DataSource] = relationship()
+    instrument: Mapped[Instrument] = relationship()
+
+    @property
+    def source_code(self) -> str:
+        return self.source.code
+
+    @property
+    def source_kind(self) -> str:
+        return self.source.kind
+
+    @property
+    def instrument_symbol(self) -> str:
+        return self.instrument.symbol
 
 
 class MarketBar(Base):

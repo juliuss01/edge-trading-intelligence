@@ -24,9 +24,10 @@ its data source, whose timezone rule converts timestamps to UTC; nothing is gues
 
 ## 2a. Current broker
 
-**Exness**, server `Exness-MT5Real30`, netting account. Symbol names (possibly with an
-account-type suffix such as `m`), contract specs, server timezone (reportedly UTC,
-**unverified**) and history depth are still to be confirmed from the terminal.
+**Exness**, server `Exness-MT5Real30`, Standard account in **hedging** mode. Seen so far:
+`US500m`, `USTEC_x100m` (variant; to confirm against any plain `USTECm`); US30 not yet
+located. Contract specs, server timezone (reportedly UTC, **unverified**) and history depth
+are still to be confirmed from the terminal.
 The installed MT5 build also reports a local MCP server; whether that is useful for
 EDGE is **unverified** and not relied on.
 

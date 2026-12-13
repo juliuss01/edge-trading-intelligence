@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from edge.core.config import get_settings
 from edge.database.session import get_session
@@ -48,6 +48,9 @@ class ImportRunOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     status: str
+    source_code: str
+    source_kind: str
+    instrument_symbol: str
     timeframe: str
     filename: str | None
     file_format: str | None
@@ -61,6 +64,18 @@ class ImportRunOut(BaseModel):
     started_at: datetime
     finished_at: datetime | None
     quality_report: dict | None = None
+
+
+class CoverageOut(BaseModel):
+    source: str
+    source_kind: str
+    timezone_rule: str
+    timezone_verified: bool
+    instrument: str
+    timeframe: str
+    bars: int
+    first_bar_utc: datetime
+    last_bar_utc: datetime
 
 
 class BarOut(BaseModel):
@@ -140,7 +155,12 @@ def import_market_data(
 
 @router.get("/market-data/imports", response_model=list[ImportRunOut])
 def list_imports(session: SessionDep, limit: Annotated[int, Query(ge=1, le=200)] = 50):
-    runs = session.scalars(select(ImportRun).order_by(ImportRun.id.desc()).limit(limit)).all()
+    runs = session.scalars(
+        select(ImportRun)
+        .options(selectinload(ImportRun.source), selectinload(ImportRun.instrument))
+        .order_by(ImportRun.id.desc())
+        .limit(limit)
+    ).all()
     # The list stays light; fetch one run for its full quality report.
     return [
         ImportRunOut.model_validate(r).model_copy(update={"quality_report": None}) for r in runs
@@ -164,6 +184,7 @@ def get_bars(
     start: datetime | None = None,
     end: datetime | None = None,
     limit: Annotated[int, Query(ge=1, le=50_000)] = 5000,
+    latest: Annotated[bool, Query(description="Return the most recent `limit` bars")] = False,
 ):
     for name, value in (("start", start), ("end", end)):
         if value is not None and value.tzinfo is None:
@@ -180,8 +201,15 @@ def get_bars(
             start=start,
             end=end,
             limit=limit,
+            latest=latest,
         )
     except service.NotFoundError as exc:
         raise _not_found(exc) from exc
     except service.InvalidRequestError as exc:
         raise _bad_request(exc) from exc
+
+
+@router.get("/market-data/coverage", response_model=list[CoverageOut])
+def get_coverage(session: SessionDep):
+    """Which bars are stored, per data source, instrument and timeframe."""
+    return service.coverage(session)

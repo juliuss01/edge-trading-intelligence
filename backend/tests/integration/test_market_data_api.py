@@ -73,3 +73,27 @@ def test_bars_query_rejects_naive_times_and_unknown_names(client):
     assert (
         client.get("/api/v1/market-data/bars", params={**base, "source": "nope"}).status_code == 404
     )
+
+
+def test_coverage_imports_listing_and_latest_bars(client):
+    _create_source(client)
+    bars = generate_bars("2026-02-02", "2026-02-07")
+    raw = to_mt5_export(bars, TimezoneRule.parse("UTC")).encode()
+    client.post(
+        "/api/v1/market-data/import",
+        data={"source": "synthetic-demo", "instrument": "US500", "timeframe": "M15"},
+        files={"file": ("SYNTHETIC.csv", raw, "text/csv")},
+    )
+    cov = client.get("/api/v1/market-data/coverage").json()
+    assert len(cov) == 1
+    assert cov[0]["instrument"] == "US500" and cov[0]["source_kind"] == "synthetic"
+    assert cov[0]["bars"] == len(bars)
+
+    run = client.get("/api/v1/market-data/imports").json()[0]
+    assert (run["source_code"], run["instrument_symbol"]) == ("synthetic-demo", "US500")
+
+    base = {"instrument": "US500", "timeframe": "M15", "source": "synthetic-demo", "limit": 3}
+    latest = client.get("/api/v1/market-data/bars", params={**base, "latest": True}).json()
+    times = [b["bar_open_utc"] for b in latest]
+    assert times == sorted(times)  # still oldest first
+    assert times[-1] == cov[0]["last_bar_utc"]

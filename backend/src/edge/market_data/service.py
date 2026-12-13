@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 
 import pandas as pd
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -248,7 +248,9 @@ def query_bars(
     start: datetime | None = None,
     end: datetime | None = None,
     limit: int = 5000,
+    latest: bool = False,
 ) -> list[MarketBar]:
+    """Bars in time order. With latest=True, the most recent `limit` bars (still oldest first)."""
     inst = get_instrument(session, instrument)
     src = get_source(session, source_code)
     tf = parse_timeframe(timeframe)
@@ -261,4 +263,46 @@ def query_bars(
         stmt = stmt.where(MarketBar.bar_open_utc >= start)
     if end:
         stmt = stmt.where(MarketBar.bar_open_utc < end)
+    if latest:
+        rows = session.scalars(stmt.order_by(MarketBar.bar_open_utc.desc()).limit(limit))
+        return list(reversed(list(rows)))
     return list(session.scalars(stmt.order_by(MarketBar.bar_open_utc).limit(limit)))
+
+
+def coverage(session: Session) -> list[dict]:
+    """What is stored: one row per (source, instrument, timeframe) with count and date range."""
+    stmt = (
+        select(
+            DataSource.code,
+            DataSource.kind,
+            DataSource.timezone_rule,
+            DataSource.timezone_verified,
+            Instrument.symbol,
+            MarketBar.timeframe,
+            func.count(),
+            func.min(MarketBar.bar_open_utc),
+            func.max(MarketBar.bar_open_utc),
+        )
+        .join(DataSource, DataSource.id == MarketBar.source_id)
+        .join(Instrument, Instrument.id == MarketBar.instrument_id)
+        .group_by(
+            DataSource.id,
+            Instrument.id,
+            MarketBar.timeframe,
+        )
+        .order_by(Instrument.id, DataSource.code, MarketBar.timeframe)
+    )
+    return [
+        {
+            "source": code,
+            "source_kind": kind,
+            "timezone_rule": tz,
+            "timezone_verified": verified,
+            "instrument": symbol,
+            "timeframe": tf,
+            "bars": n,
+            "first_bar_utc": first,
+            "last_bar_utc": last,
+        }
+        for code, kind, tz, verified, symbol, tf, n, first, last in session.execute(stmt)
+    ]

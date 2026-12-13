@@ -57,7 +57,7 @@ ingestion path, not just a fallback.
 
 | Layer / module | Responsibility | Status |
 |---|---|---|
-| Frontend (Next.js, TS, Tailwind) | Dashboard, charts, strategy lab, reports | Status page only |
+| Frontend (Next.js, TS, Tailwind) | Dashboard, charts, strategy lab, reports | Status page, market data page (chart, imports, quality reports) |
 | API (`edge.api`) | HTTP routes under `/api/v1`, validation, error mapping | Health, instruments, data sources, market data |
 | Config (`edge.core.config`) | Settings from env / `.env` via pydantic-settings | Built |
 | Database (`edge.database`) | Engine, sessions, ORM base, Alembic migrations | Built |

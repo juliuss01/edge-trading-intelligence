@@ -1,11 +1,11 @@
 import { SystemStatus } from "@/components/system-status";
 
-export default function Home() {
+export default function StatusPage() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 p-8">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold tracking-tight">EDGE</h1>
-        <p className="mt-2 text-zinc-400">Trading research and evaluation platform</p>
+    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-5 py-10">
+      <div>
+        <h1 className="text-2xl font-semibold">System status</h1>
+        <p className="mt-1 text-muted">Whether the API and the database are reachable.</p>
       </div>
       <SystemStatus />
     </main>

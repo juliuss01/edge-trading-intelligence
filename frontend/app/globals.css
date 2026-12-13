@@ -1,5 +1,40 @@
 @import "tailwindcss";
 
+/*
+ * EDGE design tokens.
+ * Graphite-blue base; colour carries meaning only:
+ *   sage = pass / rising candle, amber = warning / synthetic, brick = fail / falling candle,
+ *   steel = interactive (selection, focus, links).
+ */
+@theme {
+  --color-ink-0: #10151c; /* page */
+  --color-ink-1: #161d26; /* panels */
+  --color-ink-2: #1f2832; /* raised, hover */
+  --color-line: #2a3440;
+  --color-text: #e4e8ed;
+  --color-muted: #8a96a5;
+  --color-sage: #6bb592;
+  --color-amber: #d9a84e;
+  --color-brick: #cf5d5d;
+  --color-steel: #7fa6d6;
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+
 body {
-  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  font-feature-settings: "tnum" 1; /* tabular figures: numbers line up in columns */
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-steel);
+  outline-offset: 2px;
+}
+
+/* Diagonal amber hatching marks synthetic (fake) data everywhere it appears. */
+.hatch-synthetic {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--color-amber) 26%, transparent) 0 6px,
+    transparent 6px 12px
+  );
 }
