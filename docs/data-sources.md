@@ -24,10 +24,56 @@ its data source, whose timezone rule converts timestamps to UTC; nothing is gues
 
 ## 2a. Current broker
 
-**Exness**, server `Exness-MT5Real30`, Standard account in **hedging** mode. Seen so far:
-`US500m`, `USTEC_x100m` (variant; to confirm against any plain `USTECm`); US30 not yet
-located. Contract specs, server timezone (reportedly UTC, **unverified**) and history depth
-are still to be confirmed from the terminal.
+**Exness**, server `Exness-MT5Real30`, Standard account in **hedging** mode.
+
+### Symbols (confirmed 2026-12-14 from the terminal)
+
+| EDGE | Exness symbol used | Variant also listed |
+|---|---|---|
+| US500 | `US500m` (US SPX 500 Index) | `US500_x100m` |
+| USTEC | `USTECm` (US Tech 100 Index) | `USTEC_x100m` |
+| US30 | `US30m` (US Wall Street 30 Index) | `US30_x10m` |
+
+EDGE uses the plain `m` symbols. The `_x10m` / `_x100m` variants were not inspected and
+are not used.
+
+### Contract specifications (as shown 2026-12-14; brokers change these)
+
+| | US500m | USTECm | US30m |
+|---|---|---|---|
+| Digits | 2 | 2 | 1 |
+| Contract size | 1 | 1 | 1 |
+| Calculation | CFD Leverage | CFD Leverage | CFD Leverage |
+| Chart mode | By bid price | By bid price | By bid price |
+| Spread | floating | floating | floating |
+| Stops level | 0 | 0 | 0 |
+| Volume min / max / step | 0.14 / 1000 / 0.01 | 0.05 / 500 / 0.01 | 0.05 / 500 / 0.01 |
+| Swap type | In points | In points | In points |
+| Swap long / short | -151 / 0 | -583.2 / 0 | -102.4 / 0 |
+| Triple swap day | Friday | Friday | Friday |
+| Margin / profit currency | USD / USD | USD / USD | USD / USD |
+| Execution / filling | Market / FOK, IOC | Market / FOK, IOC | Market / FOK, IOC |
+
+The terminal displays tick size as `0.00` and tick value as `0`, which are rounded
+display values, not usable numbers. Phase 4 will read exact values (via the MT5 Python
+package or a reasoned derivation from digits and contract size) before any cost model
+uses them. Swap values change over time and must be re-read before use.
+
+### Sessions (server clock, all three symbols identical)
+
+| Day | Quotes and trade |
+|---|---|
+| Sunday | 23:00–24:00 |
+| Monday–Thursday | 00:00–22:00, 23:00–24:00 |
+| Friday | 00:00–21:55 |
+
+**Timezone evidence:** the daily break is 22:00–23:00 server time. US index futures pause
+17:00–18:00 New York time, which is 22:00–23:00 UTC in winter (EST). This supports a
+**UTC** server clock, but it is one observation in winter. The rule stays **unverified**
+until the US-open volatility check passes on imported bars, ideally spanning a US
+daylight-saving change.
+
+History depth per symbol is still to be measured from an export.
 The installed MT5 build also reports a local MCP server; whether that is useful for
 EDGE is **unverified** and not relied on.
 

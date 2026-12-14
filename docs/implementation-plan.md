@@ -68,15 +68,14 @@ instrument names on import runs.
 - Research note on external providers.
 
 Prerequisites from you:
-1. Your broker name and the exact symbols for US500, USTEC, US30.
-2. Your broker's server timezone (MT5 → Market Watch shows server time; we will verify it).
-3. How much M15 / H1 history your terminal holds for each symbol.
-4. Contract specs per symbol (MT5 → Market Watch → right-click → Specification).
+1. ~~Broker and exact symbols~~ Done: `US500m`, `USTECm`, `US30m` on Exness.
+2. ~~Contract specs~~ Done (recorded in [data-sources.md](data-sources.md)).
+3. How much M15 / H1 history the terminal holds for each symbol (from the first export).
+4. Server timezone: session hours point to UTC; confirmed only once the import's timezone
+   check passes.
 
-Known so far: broker **Exness**, server `Exness-MT5Real30`, a **Standard, hedging** account
-(the title bar first showed "Netting" before the real account was connected), logged in
-read-only. Symbols seen: `US500m`; `USTEC_x100m` (a variant; whether a plain `USTECm`
-exists and which contract size to use is still to be confirmed); US30 not yet located.
+Known so far: broker **Exness**, server `Exness-MT5Real30`, a **Standard, hedging** account,
+logged in read-only.
 
 Decision: `instrument_specs` (contract size, tick value, costs) moved to Phase 4, where
 backtesting first uses them, to avoid building a table nothing reads yet.
