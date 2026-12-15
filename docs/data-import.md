@@ -55,7 +55,17 @@ difference is listed in the report. Nothing is silently overwritten.
 
 See the full report with `uv run edge-data report 1`.
 
-## 4. Read the quality report
+## 4. Mark the timezone as verified
+
+When an import's timezone check passes, record it as evidence:
+
+```powershell
+uv run edge-data verify-source exness-real --run 1
+```
+
+This only works with a run from that source whose check passed; otherwise nothing changes.
+
+## 5. Read the quality report
 
 | Section | What it tells you |
 |---|---|

@@ -82,6 +82,28 @@ def create_source(
     return src
 
 
+def verify_source_timezone(session: Session, code: str, run_id: int) -> DataSource:
+    """Mark a source's timezone rule as verified, backed by a passing import run.
+
+    Only an import of this source whose timezone check passed counts as evidence.
+    """
+    src = get_source(session, code)
+    run = session.get(ImportRun, run_id)
+    if run is None:
+        raise NotFoundError(f"Import run {run_id} not found.")
+    if run.source_id != src.id:
+        raise InvalidRequestError(f"Import run {run_id} is not from data source {code!r}.")
+    check = (run.quality_report or {}).get("timezone_check", {})
+    if check.get("status") != "pass":
+        raise InvalidRequestError(
+            f"Import run {run_id} did not pass the timezone check "
+            f"(status: {check.get('status', 'none')}); nothing was changed."
+        )
+    src.timezone_verified = True
+    session.commit()
+    return src
+
+
 # ---------- import ----------
 
 

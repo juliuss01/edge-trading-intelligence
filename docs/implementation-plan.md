@@ -54,7 +54,8 @@ Goal: real US500/USTEC/US30 bars in the database, validated and traceable.
 - [x] Duplicate records are handled (identical skipped, conflicting reported).
 - [x] Timeframes are correctly represented and grid-checked.
 - [x] Data source information is preserved on every bar.
-- [ ] Real US500 / USTEC / US30 data from Exness imported and timezone check passing.
+- [x] Real US500 data from Exness imported (M15, 2024-01-01 to 2026-12-15) and timezone check passing; source verified as UTC.
+- [ ] Real USTEC and US30 M15 data imported.
 
 **Built (step 2):** Market data page at `/market-data`: candlestick chart per instrument,
 source and timeframe (latest 2,000 bars, UTC), import history, per-import quality report,
@@ -63,16 +64,15 @@ Backend additions: `GET /market-data/coverage`, `latest` option on bars, source 
 instrument names on import runs.
 
 **Remaining:**
-- Import your real Exness exports; confirm the timezone rule; mark the source verified.
+- Import USTEC (`USTECm`) and US30 (`US30m`) M15 exports.
 - Optional: Python MT5 connector script for automated exports (`scripts/`), once MT5 login works.
 - Research note on external providers.
 
 Prerequisites from you:
 1. ~~Broker and exact symbols~~ Done: `US500m`, `USTECm`, `US30m` on Exness.
 2. ~~Contract specs~~ Done (recorded in [data-sources.md](data-sources.md)).
-3. How much M15 / H1 history the terminal holds for each symbol (from the first export).
-4. Server timezone: session hours point to UTC; confirmed only once the import's timezone
-   check passes.
+3. ~~History depth~~ US500m M15 from 2024-01-01 at least.
+4. ~~Server timezone~~ UTC, verified by import run 1 (see data-sources.md).
 
 Known so far: broker **Exness**, server `Exness-MT5Real30`, a **Standard, hedging** account,
 logged in read-only.

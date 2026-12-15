@@ -102,3 +102,21 @@ def test_sources_are_never_mixed(session, source, synthetic_file):
     b = service.query_bars(session, instrument="US500", timeframe="M15", source_code="other")
     assert len(a) == len(b)
     assert {x.source_id for x in a}.isdisjoint({x.source_id for x in b})
+
+
+def test_timezone_verified_only_with_a_passing_run_of_that_source(session, source, synthetic_file):
+    passing = _import(session, synthetic_file)
+    service.create_source(session, code="wrong-clock", kind="synthetic", timezone_rule="UTC")
+    failing = _import(session, synthetic_file, source="wrong-clock")
+    assert failing.quality_report["timezone_check"]["status"] == "fail"
+
+    with pytest.raises(service.InvalidRequestError, match="did not pass"):
+        service.verify_source_timezone(session, "wrong-clock", failing.id)
+    with pytest.raises(service.InvalidRequestError, match="not from data source"):
+        service.verify_source_timezone(session, "wrong-clock", passing.id)
+    with pytest.raises(service.NotFoundError):
+        service.verify_source_timezone(session, "synthetic-demo", 999_999)
+    assert not service.get_source(session, "wrong-clock").timezone_verified
+
+    src = service.verify_source_timezone(session, "synthetic-demo", passing.id)
+    assert src.timezone_verified

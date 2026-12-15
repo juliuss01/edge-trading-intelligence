@@ -7,6 +7,7 @@ Examples (PowerShell, from the backend folder):
     uv run edge-data import ..\\data\\raw\\US500m_M15.csv --source exness-real `
         --instrument US500 --timeframe M15 --broker-symbol US500m
     uv run edge-data report 1
+    uv run edge-data verify-source exness-real --run 1
     uv run edge-data make-synthetic ..\\data\\samples\\SYNTHETIC_US500_M15_NY+7.csv
 """
 
@@ -50,6 +51,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--end", default="2026-03-30", help="UTC end date (exclusive)")
     p.add_argument("--timezone", default="NY+7", help="Server clock to write timestamps in")
 
+    p = sub.add_parser(
+        "verify-source", help="Mark a source's timezone as verified by a passing import run"
+    )
+    p.add_argument("code")
+    p.add_argument("--run", type=int, required=True, help="Import run whose check passed")
+
     p = sub.add_parser("report", help="Show the quality report of an import run")
     p.add_argument("run_id", type=int)
 
@@ -85,6 +92,12 @@ def _run(args, session) -> int:
             description=args.description,
         )
         print(f"Created data source {src.code!r} (timezone rule {src.timezone_rule}).")
+    elif args.command == "verify-source":
+        src = service.verify_source_timezone(session, args.code, args.run)
+        print(
+            f"Data source {src.code!r}: timezone rule {src.timezone_rule} marked verified "
+            f"(evidence: import run {args.run})."
+        )
     elif args.command == "import":
         if not args.file.is_file():
             print(f"Error: file not found: {args.file}", file=sys.stderr)

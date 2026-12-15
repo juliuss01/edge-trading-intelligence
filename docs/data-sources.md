@@ -67,13 +67,29 @@ uses them. Swap values change over time and must be re-read before use.
 | Monday–Thursday | 00:00–22:00, 23:00–24:00 |
 | Friday | 00:00–21:55 |
 
-**Timezone evidence:** the daily break is 22:00–23:00 server time. US index futures pause
-17:00–18:00 New York time, which is 22:00–23:00 UTC in winter (EST). This supports a
-**UTC** server clock, but it is one observation in winter. The rule stays **unverified**
-until the US-open volatility check passes on imported bars, ideally spanning a US
-daylight-saving change.
+**Server clock: UTC (verified 2026-12-15).** First real import (US500m M15, 69,517 bars,
+2024-01-01 to 2026-12-15): the US-open volatility check passed over 924 trading days, with
+peak volatility at 09:30 New York. The daily break appears at 21:00 UTC in US summer and
+22:00 UTC in winter, i.e. it stays at 17:00 New York; the server clock itself does not
+shift. (The session table in the terminal shows the current, winter, hours.)
 
-History depth per symbol is still to be measured from an export.
+**History depth:** M15 for US500m goes back to at least 2024-01-01 (the requested start).
+Earlier history not yet tested.
+
+### What the first import showed (US500m M15)
+
+- 0 rejected rows, 0 duplicates.
+- 154 weekend closures; daily break as above.
+- US holiday early closes at 13:00 New York (17:00/18:00 UTC, 18 times); Christmas Eve and
+  3 July early closes at 13:15 New York; Christmas and New Year closures.
+- 2025-01-09 from 14:30 UTC: US market closure for the national day of mourning.
+- 2025-11-28 02:45 to 13:30 UTC: a gap during the Thanksgiving week, consistent with the
+  reported CME outage that day (**not independently confirmed**).
+- 4 short gaps of 1 to 2 bars (2024-03-01, 2025-01-03, 2025-10-15, 2026-10-05): missing in
+  the broker's data. Too small to matter for M15 research; recorded, not filled.
+- 1 price jump: 2025-04-06 22:00 UTC, Sunday open 4.05% below Friday's close, during the
+  April 2025 tariff sell-off. A real market move, not bad data.
+
 The installed MT5 build also reports a local MCP server; whether that is useful for
 EDGE is **unverified** and not relied on.
 
